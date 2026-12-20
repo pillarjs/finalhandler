@@ -261,7 +261,13 @@ function send (req, res, status, headers, message) {
     // response headers
     if (headers) {
       for (const [key, value] of Object.entries(headers)) {
-        res.setHeader(key, value)
+        // setHeader throws on an invalid name or value, and write() can run
+        // from a listener, so the app cannot catch it
+        try {
+          res.setHeader(key, value)
+        } catch (e) {
+          debug('ignoring invalid header %s: %s', key, e.message)
+        }
       }
     }
 

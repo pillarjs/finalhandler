@@ -1,6 +1,7 @@
 unreleased
 ==================
 
+  * fix: ignore invalid `err.headers` entries instead of crashing the process
   * fix: use the status code as the error body when it has no name
   * deps: 
     * debug@^4.4.3
