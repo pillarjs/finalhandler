@@ -75,6 +75,28 @@ var topDescribe = function (type, createServer) {
         .expect(429, done)
     })
 
+    it('should ignore err.headers with undefined value', function (done) {
+      wrapper(request(createServer(createError('too many requests', {
+        headers: { 'X-Custom-Header': undefined, 'Retry-After': '5' },
+        statusCode: 429
+      })))
+        .get('/'))
+        .expect(shouldNotHaveHeader('X-Custom-Header'))
+        .expect('Retry-After', '5')
+        .expect(429, done)
+    })
+
+    it('should ignore err.headers with invalid characters', function (done) {
+      wrapper(request(createServer(createError('too many requests', {
+        headers: { 'X-Custom-Header': 'foo\r\nbar', 'Retry-After': '5' },
+        statusCode: 429
+      })))
+        .get('/'))
+        .expect(shouldNotHaveHeader('X-Custom-Header'))
+        .expect('Retry-After', '5')
+        .expect(429, done)
+    })
+
     it('should ignore err.headers when not an object', function (done) {
       wrapper(request(createServer(createError('oops!', {
         headers: 'foobar',
